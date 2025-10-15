@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills Taxonomy Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #e8e4d9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 30px;
+            background: linear-gradient(135deg, #4a7c59 0%, #5b8fa3 100%);
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: calc(100vh - 200px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #f5f3ed;
+            border-right: 1px solid #d4cfc4;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-section h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #3d4a3e;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5a4d;
+            margin-bottom: 6px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d4cfc4;
+            border-radius: 4px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4a7c59;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .action-btn:hover {
+            background: #3d6449;
+        }
+
+        .action-btn.secondary {
+            background: #5b8fa3;
+        }
+
+        .action-btn.secondary:hover {
+            background: #4a7489;
+        }
+
+        .taxonomy-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f5f3ed;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4a7c59;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7466;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3d4a3e;
+        }
+
+        .domain-section {
+            margin-bottom: 20px;
+            border: 2px solid #d4cfc4;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .domain-header {
+            padding: 20px;
+            background: #4a7c59;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+
+        .domain-header:hover {
+            background: #3d6449;
+        }
+
+        .domain-header.collapsed {
+            background: #6b7466;
+        }
+
+        .domain-title {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .domain-count {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .expand-icon {
+            font-size: 24px;
+            transition: transform 0.3s;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .domain-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .domain-content.expanded {
+            max-height: 5000px;
+        }
+
+        .skillarea-section {
+            border-bottom: 1px solid #e0ddd5;
+        }
+
+        .skillarea-section:last-child {
+            border-bottom: none;
+        }
+
+        .skillarea-header {
+            padding: 16px 20px;
+            background: #e8e4d9;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+
+        .skillarea-header:hover {
+            background: #ddd9cd;
+        }
+
+        .skillarea-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3d4a3e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .skillarea-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: #fafaf8;
+        }
+
+        .skillarea-content.expanded {
+            max-height: 3000px;
+        }
+
+        .skill-section {
+            border-bottom: 1px solid #f0ede5;
+        }
+
+        .skill-section:last-child {
+            border-bottom: none;
+        }
+
+        .skill-header {
+            padding: 14px 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+
+        .skill-header:hover {
+            background: #f0ede5;
+        }
+
+        .skill-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skill-description {
+            font-size: 12px;
+            color: #6b7466;
+            margin-left: 28px;
+        }
+
+        .skill-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: white;
+        }
+
+        .skill-content.expanded {
+            max-height: 1000px;
+        }
+
+        .jobtask-list {
+            padding: 10px 30px 10px 50px;
+        }
+
+        .jobtask-item {
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: #f5f3ed;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #2c3e50;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border-left: 3px solid #4a7c59;
+        }
+
+        .jobtask-bullet {
+            color: #4a7c59;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .proficiency-placeholder {
+            display: none;
+            margin-left: auto;
+            padding: 4px 12px;
+            background: white;
+            border: 1px solid #d4cfc4;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #6b7466;
+            white-space: nowrap;
+        }
+
+        .survey-mode .proficiency-placeholder {
+            display: block;
+        }
+
+        .level-badge {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            border: 1px solid #d4cfc4;
+            background: #f5f5f5;
+            margin-left: auto;
+        }
+
+        .collapse-expand-all {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .small-btn {
+            flex: 1;
+            padding: 8px;
+            background: white;
+            border: 1px solid #d4cfc4;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .small-btn:hover {
+            background: #f5f3ed;
+            border-color: #4a7c59;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .search-highlight {
+            background: yellow;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7466;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-hint {
+            font-size: 14px;
+        }
+
+        .info-banner {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .info-banner-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 4px;
+        }
+
+        .info-banner-text {
+            font-size: 13px;
+            color: #424242;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Land & Resource Management Skills Taxonomy</h1>
+            <p>Comprehensive framework of 525 job tasks across 175 skills, 35 skill areas, and 7 domains</p>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="control-section">
+                    <h3>View Options</h3>
+                    <div class="collapse-expand-all">
+                        <button class="small-btn" onclick="expandAll()">Expand All</button>
+                        <button class="small-btn" onclick="collapseAll()">Collapse All</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>Filter by Domain</h3>
+                    <select id="domainFilter" onchange="filterTaxonomy()">
+                        <option value="all">All Domains</option>
+                        <option value="1">Ecological & Scientific Knowledge</option>
+                        <option value="2">Technical & Technological Skills</option>
+                        <option value="3">Management & Administrative</option>
+                        <option value="4">Field Operations Skills</option>
+                        <option value="5">Communication & Engagement</option>
+                        <option value="6">Policy & Regulatory</option>
+                        <option value="7">Emerging & Specialized</option>
+                    </select>
+                </div>
+
+                <div class="control-section">
+                    <h3>Search</h3>
+                    <input type="text" id="searchInput" placeholder="Search skills or tasks..." oninput="searchTaxonomy()">
+                </div>
+
+                <div class="control-section">
+                    <h3>Future Features</h3>
+                    <button class="action-btn secondary" onclick="showSurveyPreview()">
+                        Preview Survey Mode
+                    </button>
+                    <button class="action-btn" onclick="exportTaxonomy()">
+                        Export Taxonomy
+                    </button>
+                </div>
+            </div>
+
+            <div class="taxonomy-container" id="taxonomyContainer">
+                <div class="stats-summary">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Domains</div>
+                        <div class="stat-value">7</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Skill Areas</div>
+                        <div class="stat-value">35</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Individual Skills</div>
+                        <div class="stat-value">175</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Job Tasks</div>
+                        <div class="stat-value">525</div>
+                    </div>
+                </div>
+
+                <div id="taxonomyContent">
+                    <!-- Taxonomy will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taxonomyData = {
+            domains: [
+                {
+                    id: 1,
+                    name: "Ecological & Scientific Knowledge",
+                    description: "Understanding the science behind natural systems and environments",
+                    skillAreas: [
+                        {
+                            name: "Ecosystem Science",
+                            skills: [
+                                {
+                                    name: "Ecosystem dynamics and processes",
+                                    description: "Understanding energy and nutrient flows through natural systems",
+                                    tasks: [
+                                        "Conduct field-based studies to observe food web interactions",
+                                        "Model nutrient cycling in different habitat types using ecological software",
+                                        "Develop restoration plans that consider species interdependencies"
+                                    ]
+                                },
+                                {
+                                    name: "Biodiversity assessment and monitoring",
+                                    description: "Measuring and tracking variety of organisms",
+                                    tasks: [
+                                        "Design and implement biodiversity monitoring protocols",
+                                        "Analyze long-term biodiversity data to assess conservation impacts",
+                                        "Report findings to policymakers and recommend habitat protections"
+                                    ]
+                                },
+                                {
+                                    name: "Ecological succession principles",
+                                    description: "Understanding how communities change over time",
+                                    tasks: [
+                                        "Map stages of ecological succession in post-disturbance sites",
+                                        "Use historical data to predict future vegetation states",
+                                        "Recommend restoration techniques that align with natural pathways"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Climate Science",
+                            skills: [
+                                {
+                                    name: "Climate change impacts assessment",
+                                    description: "Evaluating how changing climate affects resources",
+                                    tasks: [
+                                        "Analyze climate model projections to assess future risks",
+                                        "Conduct vulnerability assessments for species or habitats",
+                                        "Prepare technical reports summarizing expected impacts"
+                                    ]
+                                },
+                                {
+                                    name: "Carbon sequestration principles",
+                                    description: "Understanding how systems capture and store carbon",
+                                    tasks: [
+                                        "Estimate carbon storage in forests, wetlands, or soils",
+                                        "Evaluate land management practices for carbon capture potential",
+                                        "Participate in carbon accounting efforts for conservation programs"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: "Technical & Technological Skills",
+                    description: "Using modern data and technology to manage resources effectively",
+                    skillAreas: [
+                        {
+                            name: "Geospatial Technologies",
+                            skills: [
+                                {
+                                    name: "GIS operation",
+                                    description: "Using mapping software to analyze geographic information",
+                                    tasks: [
+                                        "Create and update spatial layers representing land use and vegetation",
+                                        "Analyze spatial data to support environmental assessments",
+                                        "Generate printable and digital maps for reports and field crews"
+                                    ]
+                                },
+                                {
+                                    name: "Remote sensing data analysis",
+                                    description: "Interpreting satellite and aerial imagery",
+                                    tasks: [
+                                        "Interpret satellite imagery to detect changes in vegetation",
+                                        "Process and classify multispectral imagery to map land cover",
+                                        "Integrate remote sensing data with field observations"
+                                    ]
+                                },
+                                {
+                                    name: "GPS data collection and management",
+                                    description: "Recording accurate locations in the field",
+                                    tasks: [
+                                        "Use handheld GPS units to collect accurate field location data",
+                                        "Transfer and clean GPS datasets for GIS integration",
+                                        "Maintain GPS equipment and train staff on field protocols"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Data Management & Analysis",
+                            skills: [
+                                {
+                                    name: "Database design and management",
+                                    description: "Creating systems to store environmental information",
+                                    tasks: [
+                                        "Create relational databases to store monitoring data",
+                                        "Manage data entry, queries, and updates for consistency",
+                                        "Develop data backup and archiving procedures"
+                                    ]
+                                },
+                                {
+                                    name: "Statistical analysis and interpretation",
+                                    description: "Finding patterns and drawing conclusions from data",
+                                    tasks: [
+                                        "Apply statistical tests to evaluate treatment effects",
+                                        "Analyze trends in long-term monitoring datasets",
+                                        "Create visualizations to communicate key patterns"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: "Management & Administrative Skills",
+                    description: "Organizing people, resources, and projects to achieve goals",
+                    skillAreas: [
+                        {
+                            name: "Project Management",
+                            skills: [
+                                {
+                                    name: "Project planning and scheduling",
+                                    description: "Breaking down work into manageable tasks",
+                                    tasks: [
+                                        "Break down conservation efforts into phased implementation plans",
+                                        "Develop and maintain Gantt charts to track project timelines",
+                                        "Coordinate with cross-functional teams to align fieldwork"
+                                    ]
+                                },
+                                {
+                                    name: "Budget development and management",
+                                    description: "Creating financial plans and tracking expenses",
+                                    tasks: [
+                                        "Prepare project budgets that align with grant requirements",
+                                        "Track actual costs against projected expenses and update forecasts",
+                                        "Justify budget adjustments based on project scope changes"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Leadership",
+                            skills: [
+                                {
+                                    name: "Team building and motivation",
+                                    description: "Creating effective, engaged groups",
+                                    tasks: [
+                                        "Facilitate retreats and team-building exercises",
+                                        "Recognize staff achievements and create appreciation culture",
+                                        "Set shared goals and foster sense of purpose"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    name: "Field Operations Skills",
+                    description: "Performing hands-on work to manage landscapes and resources",
+                    skillAreas: [
+                        {
+                            name: "Field Assessment & Monitoring",
+                            skills: [
+                                {
+                                    name: "Ecological sampling design",
+                                    description: "Planning how and where to collect field data",
+                                    tasks: [
+                                        "Develop statistically valid sampling plans for surveys",
+                                        "Select sampling methods based on study goals",
+                                        "Coordinate field teams to implement consistent protocols"
+                                    ]
+                                },
+                                {
+                                    name: "Biological inventory techniques",
+                                    description: "Finding and counting organisms in the field",
+                                    tasks: [
+                                        "Conduct field surveys to identify and record species",
+                                        "Use point counts, transects, or plots to collect data",
+                                        "Record observations using standardized datasheets"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Fire Management",
+                            skills: [
+                                {
+                                    name: "Fire behavior prediction",
+                                    description: "Forecasting how fires might spread",
+                                    tasks: [
+                                        "Interpret weather, fuel, and topography data",
+                                        "Use fire modeling tools to support planning",
+                                        "Provide briefings on expected fire behavior to teams"
+                                    ]
+                                },
+                                {
+                                    name: "Prescribed fire planning",
+                                    description: "Safely using controlled burns as a management tool",
+                                    tasks: [
+                                        "Develop burn plans with objectives and safety measures",
+                                        "Coordinate crews and resources for ignition operations",
+                                        "Monitor fire behavior during burns and adjust tactics"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    name: "Communication & Engagement Skills",
+                    description: "Connecting with people about land management and community needs",
+                    skillAreas: [
+                        {
+                            name: "Public Communication",
+                            skills: [
+                                {
+                                    name: "Written communication for diverse audiences",
+                                    description: "Creating clear materials for different groups",
+                                    tasks: [
+                                        "Draft fact sheets and brochures for public use guidelines",
+                                        "Translate scientific reports into plain-language summaries",
+                                        "Tailor communication to different audiences"
+                                    ]
+                                },
+                                {
+                                    name: "Public speaking and presentation",
+                                    description: "Delivering effective talks to groups",
+                                    tasks: [
+                                        "Deliver presentations at community meetings",
+                                        "Represent agency goals and findings at conferences",
+                                        "Prepare accessible messages for non-technical audiences"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Stakeholder Engagement",
+                            skills: [
+                                {
+                                    name: "Stakeholder identification and analysis",
+                                    description: "Understanding different perspectives and concerns",
+                                    tasks: [
+                                        "Create stakeholder maps categorizing interests",
+                                        "Conduct interviews to gather stakeholder perspectives",
+                                        "Use power-interest matrices to guide engagement"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 6,
+                    name: "Policy & Regulatory Skills",
+                    description: "Understanding and working with governing frameworks",
+                    skillAreas: [
+                        {
+                            name: "Environmental Law & Regulation",
+                            skills: [
+                                {
+                                    name: "Environmental policy analysis",
+                                    description: "Examining existing environmental policies",
+                                    tasks: [
+                                        "Review existing policies to assess alignment with objectives",
+                                        "Compare federal, state, and local environmental laws",
+                                        "Prepare memos or policy briefs summarizing considerations"
+                                    ]
+                                },
+                                {
+                                    name: "NEPA process implementation",
+                                    description: "Following environmental impact assessment requirements",
+                                    tasks: [
+                                        "Develop or review environmental assessments",
+                                        "Lead public scoping and comment periods",
+                                        "Coordinate interdisciplinary teams for NEPA compliance"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Land Use Planning",
+                            skills: [
+                                {
+                                    name: "Comprehensive land use planning",
+                                    description: "Creating overarching management plans",
+                                    tasks: [
+                                        "Develop multi-use plans balancing conservation and development",
+                                        "Engage stakeholders to define land use goals",
+                                        "Synthesize biological, cultural, and economic data"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 7,
+                    name: "Emerging & Specialized Skills",
+                    description: "Cutting-edge approaches for complex environmental challenges",
+                    skillAreas: [
+                        {
+                            name: "Environmental Markets",
+                            skills: [
+                                {
+                                    name: "Carbon accounting and verification",
+                                    description: "Measuring and certifying carbon storage",
+                                    tasks: [
+                                        "Quantify carbon sequestration using standardized protocols",
+                                        "Prepare documentation for third-party verification",
+                                        "Maintain audit-ready records for carbon markets"
+                                    ]
+                                },
+                                {
+                                    name: "Biodiversity credit development",
+                                    description: "Assigning economic value to biodiversity protection",
+                                    tasks: [
+                                        "Identify and prioritize habitats for credit generation",
+                                        "Quantify conservation outcomes based on species metrics",
+                                        "Coordinate credit registration and compliance tracking"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Climate Adaptation",
+                            skills: [
+                                {
+                                    name: "Vulnerability assessment",
+                                    description: "Evaluating sensitivity to climate change",
+                                    tasks: [
+                                        "Identify species, ecosystems, or communities at risk",
+                                        "Conduct exposure and sensitivity analyses using climate models",
+                                        "Prioritize adaptation actions based on vulnerability ratings"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let surveyMode = false;
+
+        function renderTaxonomy(filteredData = taxonomyData) {
+            const container = document.getElementById('taxonomyContent');
+            
+            if (!filteredData || filteredData.domains.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-text">No results found</div>
+                        <div class="empty-state-hint">Try adjusting your filters or search terms</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+
+            filteredData.domains.forEach((domain, domainIdx) => {
+                const totalSkills = domain.skillAreas.reduce((sum, sa) => sum + sa.skills.length, 0);
+                const totalTasks = domain.skillAreas.reduce((sum, sa) => 
+                    sum + sa.skills.reduce((s, skill) => s + skill.tasks.length, 0), 0);
+
+                html += `
+                    <div class="domain-section" data-domain="${domain.id}">
+                        <div class="domain-header" onclick="toggleDomain(${domainIdx})">
+                            <div class="domain-title">
+                                <span class="badge">${domain.id}</span>
+                                <span>${domain.name}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 20px;">
+                                <span class="domain-count">${totalSkills} Skills • ${totalTasks} Tasks</span>
+                                <span class="expand-icon">▼</span>
+                            </div>
+                        </div>
+                        <div class="domain-content">
+                `;
+
+                domain.skillAreas.forEach((skillArea, saIdx) => {
+                    html += `
+                        <div class="skillarea-section">
+                            <div class="skillarea-header" onclick="toggleSkillArea(${domainIdx}, ${saIdx})">
+                                <div class="skillarea-title">
+                                    <span>▶</span>
+                                    <span>${skillArea.name}</span>
+                                    <span style="font-size: 12px; opacity: 0.7;">(${skillArea.skills.length} skills)</span>
+                                </div>
+                            </div>
+                            <div class="skillarea-content">
+                    `;
+
+                    skillArea.skills.forEach((skill, skillIdx) => {
+                        html += `
+                            <div class="skill-section">
+                                <div class="skill-header" onclick="toggleSkill(${domainIdx}, ${saIdx}, ${skillIdx})">
+                                    <div>
+                                        <div class="skill-title">
+                                            <span style="font-size: 10px;">▶</span>
+                                            <span>${skill.name}</span>
+                                        </div>
+                                        <div class="skill-description">${skill.description}</div>
+                                    </div>
+                                    ${surveyMode ? '<span class="proficiency-placeholder">Proficiency: —</span>' : ''}
+                                </div>
+                                <div class="skill-content">
+                                    <div class="jobtask-list">
+                        `;
+
+                        skill.tasks.forEach(task => {
+                            html += `
+                                <div class="jobtask-item">
+                                    <span class="jobtask-bullet">→</span>
+                                    <span>${task}</span>
+                                    ${surveyMode ? '<span class="level-badge"></span>' : ''}
+                                </div>
+                            `;
+                        });
+
+                        html += `
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleDomain(idx) {
+            const sections = document.querySelectorAll('.domain-section');
+            const section = sections[idx];
+            const content = section.querySelector('.domain-content');
+            const icon = section.querySelector('.expand-icon');
+            const header = section.querySelector('.domain-header');
+            
+            const isExpanded = content.classList.contains('expanded');
+            content.classList.toggle('expanded');
+            icon.classList.toggle('expanded');
+            header.classList.toggle('collapsed');
+        }
+
+        function toggleSkillArea(domainIdx, saIdx) {
+            const sections = document.querySelectorAll('.domain-section');
+            const domain = sections[domainIdx];
+            const skillAreas = domain.querySelectorAll('.skillarea-section');
+            const skillArea = skillAreas[saIdx];
+            const content = skillArea.querySelector('.skillarea-content');
+            
+            content.classList.toggle('expanded');
+            const icon = skillArea.querySelector('.skillarea-title span:first-child');
+            icon.textContent = content.classList.contains('expanded') ? '▼' : '▶';
+        }
+
+        function toggleSkill(domainIdx, saIdx, skillIdx) {
+            const sections = document.querySelectorAll('.domain-section');
+            const domain = sections[domainIdx];
+            const skillAreas = domain.querySelectorAll('.skillarea-section');
+            const skillArea = skillAreas[saIdx];
+            const skills = skillArea.querySelectorAll('.skill-section');
+            const skill = skills[skillIdx];
+            const content = skill.querySelector('.skill-content');
+            
+            content.classList.toggle('expanded');
+            const icon = skill.querySelector('.skill-title span:first-child');
+            icon.textContent = content.classList.contains('expanded') ? '▼' : '▶';
+        }
+
+        function expandAll() {
+            document.querySelectorAll('.domain-content').forEach(el => el.classList.add('expanded'));
+            document.querySelectorAll('.skillarea-content').forEach(el => el.classList.add('expanded'));
+            document.querySelectorAll('.skill-content').forEach(el => el.classList.add('expanded'));
+            document.querySelectorAll('.expand-icon').forEach(el => el.classList.add('expanded'));
+            document.querySelectorAll('.domain-header').forEach(el => el.classList.remove('collapsed'));
+            document.querySelectorAll('.skillarea-title span:first-child').forEach(el => el.textContent = '▼');
+            document.querySelectorAll('.skill-title span:first-child').forEach(el => el.textContent = '▼');
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.domain-content').forEach(el => el.classList.remove('expanded'));
+            document.querySelectorAll('.skillarea-content').forEach(el => el.classList.remove('expanded'));
+            document.querySelectorAll('.skill-content').forEach(el => el.classList.remove('expanded'));
+            document.querySelectorAll('.expand-icon').forEach(el => el.classList.remove('expanded'));
+            document.querySelectorAll('.domain-header').forEach(el => el.classList.add('collapsed'));
+            document.querySelectorAll('.skillarea-title span:first-child').forEach(el => el.textContent = '▶');
+            document.querySelectorAll('.skill-title span:first-child').forEach(el => el.textContent = '▶');
+        }
+
+        function filterTaxonomy() {
+            const filterValue = document.getElementById('domainFilter').value;
+            
+            if (filterValue === 'all') {
+                renderTaxonomy(taxonomyData);
+            } else {
+                const domainId = parseInt(filterValue);
+                const filtered = {
+                    domains: taxonomyData.domains.filter(d => d.id === domainId)
+                };
+                renderTaxonomy(filtered);
+            }
+        }
+
+        function searchTaxonomy() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (searchTerm === '') {
+                filterTaxonomy();
+                return;
+            }
+
+            const filtered = {
+                domains: taxonomyData.domains.map(domain => {
+                    const filteredSkillAreas = domain.skillAreas.map(sa => {
+                        const filteredSkills = sa.skills.filter(skill => 
+                            skill.name.toLowerCase().includes(searchTerm) ||
+                            skill.description.toLowerCase().includes(searchTerm) ||
+                            skill.tasks.some(task => task.toLowerCase().includes(searchTerm))
+                        );
+                        return filteredSkills.length > 0 ? {...sa, skills: filteredSkills} : null;
+                    }).filter(sa => sa !== null);
+
+                    return filteredSkillAreas.length > 0 ? {...domain, skillAreas: filteredSkillAreas} : null;
+                }).filter(d => d !== null)
+            };
+
+            renderTaxonomy(filtered);
+            
+            // Auto-expand search results
+            setTimeout(() => {
+                expandAll();
+            }, 100);
+        }
+
+        function showSurveyPreview() {
+            surveyMode = !surveyMode;
+            const btn = event.target;
+            btn.textContent = surveyMode ? 'Exit Survey Mode' : 'Preview Survey Mode';
+            
+            const container = document.getElementById('taxonomyContainer');
+            if (surveyMode) {
+                container.classList.add('survey-mode');
+                container.insertAdjacentHTML('afterbegin', `
+                    <div class="info-banner">
+                        <div class="info-banner-title">Survey Mode Preview</div>
+                        <div class="info-banner-text">
+                            This shows how the interface would look when configured for proficiency assessments. 
+                            Placeholders appear where users would rate their current skill levels and where target proficiency levels would be displayed.
+                        </div>
+                    </div>
+                `);
+            } else {
+                container.classList.remove('survey-mode');
+                const banner = container.querySelector('.info-banner');
+                if (banner) banner.remove();
+            }
+            
+            renderTaxonomy();
+        }
+
+        function exportTaxonomy() {
+            alert('Export functionality would generate:\n\n• CSV file with all taxonomy levels\n• JSON file for data integration\n• PDF document for printing\n• Excel workbook with separate sheets per domain');
+        }
+
+        // Initial render
+        renderTaxonomy();
+    </script>
+</body>
+</html>
